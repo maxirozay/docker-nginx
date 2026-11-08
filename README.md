@@ -17,3 +17,6 @@ get certificate
 
 renew certificate
 `sudo docker compose run --rm --entrypoint "" certbot certbot renew`
+
+delete certificate (remove the ssl config from your site .conf file first)
+`sudo docker compose run --rm --entrypoint "" certbot certbot delete --cert-name example.org`
