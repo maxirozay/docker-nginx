@@ -13,9 +13,11 @@ services:
       - ./certbot/www:/var/www/certbot/:ro
       - ./certbot/conf/:/etc/letsencrypt/:ro
       - ./sites/:/sites/:ro
+      - ./cloud-ips/:/etc/nginx/cloud-ips/:rw
     extra_hosts:
       - "host.docker.internal:host-gateway"
     entrypoint: /bin/sh -c "
+      touch /etc/nginx/cloud-ips/cloud-ips.conf;
       nginx -g 'daemon off;' &
       trap exit TERM;
       while :; do 
@@ -34,4 +36,17 @@ services:
       while :; do 
         sleep 24h & wait $${!}; 
         certbot renew --webroot;
+      done"
+
+  cloud-ips:
+    image: python:3-alpine
+    restart: always
+    volumes:
+      - ./update-cloud-ips.py:/app/update-cloud-ips.py:ro
+      - ./cloud-ips/:/app/cloud-ips/:rw
+    entrypoint: /bin/sh -c "
+      trap exit TERM;
+      while :; do
+        python /app/update-cloud-ips.py;
+        sleep 24h & wait $${!};
       done"

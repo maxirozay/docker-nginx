@@ -20,3 +20,11 @@ renew certificate
 
 delete certificate (remove the ssl config from your site .conf file first)
 `sudo docker compose run --rm --entrypoint "" certbot certbot delete --cert-name example.org`
+
+# cloud provider blocking
+
+Sites that include `block-clouds.conf` drop requests from cloud providers. The `cloud-ips` container refreshes the ranges every day. Add your own exceptions to `nginx/snippets/cloud-allow.conf`.
+
+refresh the ranges now (wait for `Wrote ... blocked ranges` in the logs, then reload nginx)
+`sudo docker compose restart cloud-ips`
+`sudo docker compose logs cloud-ips`
