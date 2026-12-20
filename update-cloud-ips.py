@@ -8,6 +8,8 @@ from pathlib import Path
 OUTPUT = Path(__file__).parent / "cloud-ips/cloud-ips.conf"
 
 ASNS = {
+    # Also covers functions (Cloud Run, Firebase), missing from the published ranges
+    "Google Cloud network": [396982],
     "Azure / Microsoft": [8075],
     "DigitalOcean": [14061],
     "Yandex Cloud": [200350],
