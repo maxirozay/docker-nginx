@@ -24,16 +24,22 @@ ASNS = {
 # Crawlers hosted in the blocked ranges
 ALLOWED_CRAWLERS = {
     "Googlebot": "https://developers.google.com/static/crawling/ipranges/common-crawlers.json",
+    "Google user requests": "https://developers.google.com/static/crawling/ipranges/user-triggered-fetchers.json",
+    "Google product user requests": "https://developers.google.com/static/crawling/ipranges/user-triggered-fetchers-google.json",
     "Bingbot": "https://www.bing.com/toolbox/bingbot.json",
     "ChatGPT search": "https://openai.com/searchbot.json",
     "ChatGPT user requests": "https://openai.com/chatgpt-user.json",
     "PerplexityBot": "https://www.perplexity.com/perplexitybot.json",
     "Perplexity user requests": "https://www.perplexity.com/perplexity-user.json",
+    "Claude search and user requests": "https://claude.com/crawling/bots.json",
+    "DuckDuckBot and DuckAssistBot": "https://duckduckgo.com/duckassistbot.json",
+    "Mistral user requests": "https://mistral.ai/mistralai-user-ips.json",
 }
 
 
 def fetch(url):
-    with urllib.request.urlopen(url, timeout=60) as response:
+    request = urllib.request.Request(url, headers={"User-Agent": "update-cloud-ips"})
+    with urllib.request.urlopen(request, timeout=60) as response:
         return response.read().decode()
 
 
@@ -55,9 +61,9 @@ def asn(number):
     return [p["prefix"] for p in json.loads(fetch(url))["data"]["prefixes"]]
 
 
-def parse(name, prefixes):
+def parse(name, prefixes, minimum=5):
     networks = [ipaddress.ip_network(p.strip(), strict=False) for p in prefixes]
-    if len(networks) < 5:
+    if len(networks) < minimum:
         raise SystemExit(f"{name}: only {len(networks)} ranges, keeping the existing file")
     for network in networks:
         if network.prefixlen < (8 if network.version == 4 else 16):
@@ -82,7 +88,7 @@ blocked += parse("GPTBot (AI training)", google_format("https://openai.com/gptbo
 
 allowed = parse("Stripe webhooks (allowed)", stripe())
 for name, url in ALLOWED_CRAWLERS.items():
-    allowed += parse(f"{name} (allowed)", google_format(url))
+    allowed += parse(f"{name} (allowed)", google_format(url), minimum=1)
 allowed = collapse(allowed)
 blocked = [
     network
